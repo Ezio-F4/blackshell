@@ -1,0 +1,18 @@
+/* BlackShell managed - Wofi fallback surface */
+window {
+  background-color: rgba(15, 15, 15, 0.88);
+  border: 1px solid rgba(220, 220, 220, 0.15);
+  border-radius: 14px;
+  color: #eeeeee;
+}
+#input {
+  margin: 12px;
+  padding: 10px;
+  background-color: #222222;
+  border: 1px solid #444444;
+  border-radius: 8px;
+  color: #ffffff;
+}
+#inner-box { margin: 6px; }
+#entry { padding: 9px; border-radius: 7px; }
+#entry:selected { background-color: #383838; }

@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# BlackShell managed - explicit confirmation for session power actions.
+set -Eeuo pipefail
+menu() {
+  if command -v rofi >/dev/null 2>&1; then
+    rofi -dmenu -i -p "$1"
+  elif command -v wofi >/dev/null 2>&1; then
+    wofi --dmenu --insensitive --prompt "$1"
+  else
+    printf 'Rofi or Wofi is required for the power menu.\n' >&2
+    return 1
+  fi
+}
+choice="$(printf '%s\n' 'Lock screen' 'Suspend' 'Restart' 'Power off' 'Cancel' | menu 'POWER')"
+case "$choice" in
+  'Lock screen')
+    if command -v hyprlock >/dev/null 2>&1; then exec hyprlock; fi
+    printf 'hyprlock is not installed; no lock action was taken.\n' >&2
+    exit 1
+    ;;
+  Suspend) exec systemctl suspend ;;
+  Restart| 'Power off')
+    confirmation="$(printf '%s\n' 'Cancel' 'Confirm' | menu "CONFIRM $choice")"
+    [[ "$confirmation" == Confirm ]] || exit 0
+    if [[ "$choice" == Restart ]]; then exec systemctl reboot; else exec systemctl poweroff; fi
+    ;;
+  Cancel|'') exit 0 ;;
+  *) printf 'Unknown power action; no action was taken.\n' >&2; exit 2 ;;
+esac

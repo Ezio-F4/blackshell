@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# BlackShell managed - choose a wallpaper with the installed Wayland backend.
+set -Eeuo pipefail
+[[ $# -eq 1 ]] || { printf 'Usage: blackshell-wallpaper IMAGE\n' >&2; exit 2; }
+image="$1"
+[[ -f "$image" && -r "$image" ]] || { printf 'Wallpaper is not a readable file: %s\n' "$image" >&2; exit 1; }
+case "${image,,}" in
+  *.png|*.jpg|*.jpeg|*.webp|*.bmp) ;;
+  *) printf 'Unsupported wallpaper format. Use PNG, JPEG, WebP, or BMP.\n' >&2; exit 1 ;;
+esac
+if command -v swww >/dev/null 2>&1; then
+  swww img --transition-type grow --transition-duration 0.8 "$image"
+elif command -v hyprpaper >/dev/null 2>&1; then
+  printf 'preload = %s\nwallpaper = ,%s\n' "$image" "$image" > "${XDG_RUNTIME_DIR:-/tmp}/blackshell-hyprpaper.conf"
+  hyprctl hyprpaper unload all >/dev/null 2>&1 || true
+  hyprctl hyprpaper preload "$image"
+  hyprctl hyprpaper wallpaper ",$image"
+else
+  printf 'No supported wallpaper daemon found. Install swww or hyprpaper.\n' >&2
+  exit 1
+fi

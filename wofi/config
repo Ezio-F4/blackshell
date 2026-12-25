@@ -1,0 +1,5 @@
+# BlackShell managed - Wofi launcher options
+show=drun
+allow_images=true
+width=640
+height=440

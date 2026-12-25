@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# BlackShell managed - change a media key and show a monochrome notification OSD.
+set -Eeuo pipefail
+
+usage() { printf 'Usage: blackshell-osd {volume-up|volume-down|mute|brightness-up|brightness-down}\n' >&2; exit 2; }
+[[ $# -eq 1 ]] || usage
+
+case "$1" in
+  volume-up)
+    command -v wpctl >/dev/null 2>&1 || { printf 'wpctl is required for volume control.\n' >&2; exit 1; }
+    wpctl set-volume -l 1.5 @DEFAULT_AUDIO_SINK@ 5%+
+    reading="$(wpctl get-volume @DEFAULT_AUDIO_SINK@)"
+    percent="$(awk '{printf "%d", $2 * 100}' <<< "$reading")"
+    if [[ "$reading" == *MUTED* ]]; then body="Muted"; percent=0; else body="$percent%"; fi
+    title="Volume"
+    ;;
+  volume-down)
+    command -v wpctl >/dev/null 2>&1 || { printf 'wpctl is required for volume control.\n' >&2; exit 1; }
+    wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+    reading="$(wpctl get-volume @DEFAULT_AUDIO_SINK@)"
+    percent="$(awk '{printf "%d", $2 * 100}' <<< "$reading")"
+    if [[ "$reading" == *MUTED* ]]; then body="Muted"; percent=0; else body="$percent%"; fi
+    title="Volume"
+    ;;
+  mute)
+    command -v wpctl >/dev/null 2>&1 || { printf 'wpctl is required for mute control.\n' >&2; exit 1; }
+    wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+    reading="$(wpctl get-volume @DEFAULT_AUDIO_SINK@)"
+    if [[ "$reading" == *MUTED* ]]; then body="Muted"; percent=0; else percent="$(awk '{printf "%d", $2 * 100}' <<< "$reading")"; body="$percent%"; fi
+    title="Volume"
+    ;;
+  brightness-up|brightness-down)
+    command -v brightnessctl >/dev/null 2>&1 || { printf 'brightnessctl is required for brightness control.\n' >&2; exit 1; }
+    if [[ "$1" == brightness-up ]]; then brightnessctl set +5%; else brightnessctl set 5%-; fi
+    current="$(brightnessctl get)"
+    maximum="$(brightnessctl max)"
+    [[ "$current" =~ ^[0-9]+$ && "$maximum" =~ ^[1-9][0-9]*$ ]] || { printf 'Could not read brightness level.\n' >&2; exit 1; }
+    percent=$((current * 100 / maximum))
+    body="$percent%"
+    title="Brightness"
+    ;;
+  *) usage ;;
+esac
+
+command -v notify-send >/dev/null 2>&1 || { printf 'notify-send is required for the on-screen controls.\n' >&2; exit 1; }
+notify-send --app-name=BlackShell --hint="int:value:$percent" --expire-time=1200 "$title" "$body"

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=BlackShell Settings
+Comment=Configure the BlackShell Hyprland desktop
+Exec="@HOME@/.local/bin/blackshell-settings"
+Icon=@HOME@/.local/share/icons/hicolor/scalable/apps/blackshell.svg
+Terminal=false
+Type=Application
+Categories=Settings;DesktopSettings;
+Keywords=Hyprland;Appearance;Wallpaper;

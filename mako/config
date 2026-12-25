@@ -1,0 +1,18 @@
+# BlackShell managed - Wayland notification glass
+font=Inter 11
+background-color=#121212dd
+text-color=#eeeeee
+border-color=#444444
+border-size=1
+border-radius=12
+padding=14
+margin=10
+width=360
+height=120
+default-timeout=5000
+ignore-timeout=0
+anchor=top-right
+layer=overlay
+max-visible=4
+icons=1
+markup=1

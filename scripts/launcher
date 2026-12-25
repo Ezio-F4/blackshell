@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# BlackShell managed - prefer Rofi, with a Wayland-native Wofi fallback.
+set -Eeuo pipefail
+if command -v rofi >/dev/null 2>&1; then
+  exec rofi -show drun
+elif command -v wofi >/dev/null 2>&1; then
+  exec wofi --show drun
+else
+  printf 'No supported launcher is installed. Install Rofi or Wofi.\n' >&2
+  exit 1
+fi

@@ -1,0 +1,9 @@
+/* BlackShell managed */
+configuration {
+  modi: "drun,run,window";
+  show-icons: true;
+  font: "Inter 12";
+  display-drun: "APPS";
+  drun-display-format: "{name}";
+}
+@theme "~/.config/rofi/black-shell.rasi"

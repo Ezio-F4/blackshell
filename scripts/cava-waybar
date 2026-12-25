@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+# BlackShell managed - bridge Cava's raw ASCII stream to Waybar JSON.
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+BAR_COUNT = 16
+LEVELS = " ▁▂▃▄▅▆▇█"
+
+
+def emit(values):
+    bars = "".join(LEVELS[min(8, max(0, value))] for value in values)
+    print(json.dumps({"text": bars, "tooltip": "Cava audio visualizer"}), flush=True)
+
+
+def main():
+    if not shutil.which("cava"):
+        print(json.dumps({"text": "CAVA OFF", "tooltip": "Install Cava to enable the audio visualizer"}), flush=True)
+        return
+    process = subprocess.Popen(
+        ["cava", "-p", os.path.expanduser("~/.config/cava/config")],
+        stdout=subprocess.PIPE,
+    )
+    pending = bytearray()
+    values = []
+    try:
+        while True:
+            data = os.read(process.stdout.fileno(), 512)
+            if not data:
+                break
+            pending.extend(data)
+            while b";" in pending:
+                item, _, remainder = pending.partition(b";")
+                pending[:] = remainder
+                try:
+                    values.append(int(item.strip() or b"0"))
+                except ValueError:
+                    continue
+                if len(values) >= BAR_COUNT:
+                    emit(values[:BAR_COUNT])
+                    del values[:BAR_COUNT]
+        status = process.wait()
+        if status:
+            print(f"Cava exited with status {status}.", file=sys.stderr)
+            return status
+    except KeyboardInterrupt:
+        process.terminate()
+        process.wait(timeout=3)
+    finally:
+        if process.poll() is None:
+            process.terminate()
+            process.wait(timeout=3)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

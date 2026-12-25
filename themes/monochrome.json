@@ -1,0 +1,11 @@
+{
+  "name": "BlackShell Monochrome",
+  "background": "#101010",
+  "surface": "#191919",
+  "border": "#303030",
+  "text": "#ededed",
+  "muted": "#999999",
+  "active": "#ffffff",
+  "radius": 12,
+  "opacity": 0.96
+}
